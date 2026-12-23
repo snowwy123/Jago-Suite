@@ -5,8 +5,8 @@ const githubNames={Wobble:'Jago-Wobble-Studio',Dither:'Jago-Dither-Studio',Repea
 function studioRoot(studio){const legacy=path.join(root,'..',repoNames[studio]);return fs.existsSync(legacy)?legacy:path.join(root,'..',githubNames[studio]);}
 
 for(const [studio,sub] of [['Wobble','Browser'],['Dither',''],['Repeat','Web'],['Worldbuilding','Web'],['Material','Web'],['Music-SFX','Web'],['Library-Production','Web']])test(studio+' embeds current shared bridge, themes, help and examples',()=>{
-const local=fs.readFileSync(path.join(studioRoot(studio),'Source',sub,'suite-bridge.js'),'utf8');
-for(const name of ['suite-bridge.js','shared-themes.js','suite-help.js','suite-examples.js']){const canonical=fs.readFileSync(path.join(root,'Suite/shared',name),'utf8').replace(/^\uFEFF/,'');assert.ok(local.includes(canonical),name+' is stale');}
+const local=fs.readFileSync(path.join(studioRoot(studio),'Source',sub,'suite-bridge.js'),'utf8').replace(/\r/g,'');
+for(const name of ['suite-bridge.js','shared-themes.js','suite-help.js','suite-examples.js']){const canonical=fs.readFileSync(path.join(root,'Suite/shared',name),'utf8').replace(/^\uFEFF/,'').replace(/\r/g,'');assert.ok(local.includes(canonical),name+' is stale');}
 assert.equal((local.match(/window\.JagoSharedThemes=/g)||[]).length,1,'duplicate theme helper');
 });
 
