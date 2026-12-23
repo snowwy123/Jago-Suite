@@ -233,3 +233,6 @@ kbd{font:600 13px var(--j-face);background:var(--j-well);border-radius:6px;paddi
  .word{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* The Send window sets its tick boxes inline; keep them whole. */
+label.suite-check:not(#x){display:flex;align-items:center;gap:10px}
+label.suite-check:not(#x)>input[type=checkbox]{display:inline-grid;flex:none;width:20px;height:20px}
