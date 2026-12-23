@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const github=path.resolve(__dirname,'../../..'),check=process.argv.includes('--check');
 const files=['look.css','look.js',...fs.readdirSync(path.join(__dirname,'fonts')).map(f=>'fonts/'+f)];
-const studios={'Jago-Repeat-Studio':'Source/Web','Jago-Dither-Studio':'Source/Look','Jago-Pulse-Studio':'Source/Web','Jago-Wobble-Studio':'Source/Browser','Jago-Material-Studio':'Source/Web','Jago-Sound-Studio':'Source/Web','Jago-World-Studio':'Source/Web','Jago-Library-Studio':'Source/Web'};
+const studios={'Jago-Repeat-Studio':'Source/Web','Jago-Dither-Studio':'Source/Look','Jago-Pulse-Studio':'Source/Web','Jago-Wobble-Studio':'Source/Browser','Jago-Material-Studio':'Source/Web','Jago-Sound-Studio':'Source/Web','Jago-World-Studio':'Source/Web','Jago-Library-Studio':'Source/Web','Jago-3D-Workshop':'Source/Look'};
 let differ=0;
 for(const [studio,folder]of Object.entries(studios)){
  const root=path.join(github,studio);if(!fs.existsSync(root))continue;
