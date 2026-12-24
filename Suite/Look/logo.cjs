@@ -21,12 +21,15 @@ const ink='#14252b',cream='#f7ecd2',W=1e3,range=n=>[...Array(n).keys()],unit=u16
 const picture=(file,type)=>'data:image/'+type+';base64,'+fs.readFileSync(path.join(__dirname,'logo/letters',file)).toString('base64');
 const fill=(file,w,from=0,shift=0)=>{const side=Math.max(w,W)*(1+from);return `<image href="${picture(file,'png')}" x="${(w-side)/2+shift}" y="${(W-side)/2}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice"${file==='J.png'?' style="image-rendering:pixelated"':''}/>`};
 const hills=()=>{const map=fs.readFileSync(path.join(__dirname,'logo/letters/G.svg'),'utf8').replace(/<style>[\s\S]*?<\/style>/,'');return 'data:image/svg+xml;base64,'+Buffer.from(map.replace('viewBox="0 0 260 260"','viewBox="47 72 140 140"').replace('width="260" height="260"','width="1400" height="1400"')).toString('base64')};
-const paint={J:w=>fill('J.png',w),A:w=>fill('A.png',w),G:w=>`<image href="${hills()}" width="${Math.max(w,W)}" height="${Math.max(w,W)}"/>`,O:w=>fill('O.png',w)};
+// "at" runs from 0 to 1 through one loop of the moving logo; left out, the logo is still.
+const wave=(at,phase,size)=>at===undefined?0:Math.sin((at+phase)*Math.PI*2)*size,room=at=>at===undefined?0:.24;
+const paint={J:(w,at)=>fill('J.png',w,room(at),Math.round(wave(at,0,110)/10)*10),A:(w,at)=>fill('A.png',w,room(at),wave(at,.2,110)),
+ G:(w,at)=>{const side=Math.max(w,W)*(1+room(at));return `<image href="${hills()}" x="${wave(at,.45,90)-(side-Math.max(w,W))/2}" y="${wave(at,.7,90)-(side-Math.max(w,W))/2}" width="${side}" height="${side}"/>`},O:(w,at)=>fill('O.png',w,room(at),wave(at,.65,110))};
 const lean={J:[-7,26],A:[3,-6],G:[-4,20],O:[6,-14]}; // turn and drop of each letter
-function logo({ground=''}={}){let x=90,defs='',body='',top=1e9,low=-1e9;const letters=[...'JAGO'].map(c=>{const o=outline(c);top=Math.min(top,-o.box[3]);low=Math.max(low,-o.box[1]);return{c,...o}});const scale=W/(low-top);
+function logo({ground='',at}={}){let x=90,defs='',body='',top=1e9,low=-1e9;const letters=[...'JAGO'].map(c=>{const o=outline(c);top=Math.min(top,-o.box[3]);low=Math.max(low,-o.box[1]);return{c,...o}});const scale=W/(low-top);
  for(const l of letters){const w=(l.box[2]-l.box[0])*scale,t=`translate(${(x-l.box[0]*scale).toFixed(1)} ${(60-top*scale).toFixed(1)}) scale(${scale.toFixed(4)})`;
   defs+=`<clipPath id="jago-${l.c}"><path d="${l.d}" transform="${t}" clip-rule="evenodd"/></clipPath>`;
-  const [turn,drop]=lean[l.c];body+=`<g transform="rotate(${turn} ${(x+w/2).toFixed(1)} 640) translate(0 ${70+drop})"><g clip-path="url(#jago-${l.c})"><g transform="translate(${x.toFixed(1)} 60)">${paint[l.c](Math.ceil(w))}</g></g><path d="${l.d}" transform="${t}" fill="none" stroke="${ink}" stroke-width="${(26/scale).toFixed(1)}" stroke-linejoin="round"/></g>`;x+=w+22}
+  const step=[...'JAGO'].indexOf(l.c)*.17,turn=+(lean[l.c][0]+wave(at,step,2.2)).toFixed(2),drop=+(lean[l.c][1]+wave(at,step+.1,16)).toFixed(1);body+=`<g transform="rotate(${turn} ${(x+w/2).toFixed(1)} 640) translate(0 ${70+drop})"><g clip-path="url(#jago-${l.c})"><g transform="translate(${x.toFixed(1)} 60)">${paint[l.c](Math.ceil(w),at)}</g></g><path d="${l.d}" transform="${t}" fill="none" stroke="${ink}" stroke-width="${(26/scale).toFixed(1)}" stroke-linejoin="round"/></g>`;x+=w+22}
  const width=Math.ceil(x+68);return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 1270" role="img" aria-label="Jago"><defs>${defs}</defs>${ground?`<rect width="${width}" height="1270" fill="${ground}"/>`:''}${body}</svg>`}
 module.exports={logo};
 if(require.main===module)(async()=>{const out=path.join(__dirname,'logo');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'jago-logo.svg'),logo()+'\n');
