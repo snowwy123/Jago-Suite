@@ -31,7 +31,10 @@ function logo({ground='',at}={}){let x=90,defs='',body='',top=1e9,low=-1e9;const
   defs+=`<clipPath id="jago-${l.c}"><path d="${l.d}" transform="${t}" clip-rule="evenodd"/></clipPath>`;
   const step=[...'JAGO'].indexOf(l.c)*.17,turn=+(lean[l.c][0]+wave(at,step,2.2)).toFixed(2),drop=+(lean[l.c][1]+wave(at,step+.1,16)).toFixed(1);body+=`<g transform="rotate(${turn} ${(x+w/2).toFixed(1)} 640) translate(0 ${70+drop})"><g clip-path="url(#jago-${l.c})"><g transform="translate(${x.toFixed(1)} 60)">${paint[l.c](Math.ceil(w),at)}</g></g><path d="${l.d}" transform="${t}" fill="none" stroke="${ink}" stroke-width="${(26/scale).toFixed(1)}" stroke-linejoin="round"/></g>`;x+=w+22}
  const width=Math.ceil(x+68);return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 1270" role="img" aria-label="Jago"><defs>${defs}</defs>${ground?`<rect width="${width}" height="1270" fill="${ground}"/>`:''}${body}</svg>`}
-module.exports={logo};
+// The logo's own J, for the installer's icon: patterned when there is room, two plain colours when there is not.
+function letterJ(plain){const l=outline('J'),scale=W/(l.box[3]-l.box[1]),w=(l.box[2]-l.box[0])*scale,t=`translate(${-l.box[0]*scale} ${l.box[3]*scale}) scale(${scale})`;
+ return{w,h:W,art:`<clipPath id="j"><path d="${l.d}" transform="${t}"/></clipPath><g clip-path="url(#j)">${plain?`<rect width="${w}" height="${W}" fill="#007f7a"/><rect y="${W*.54}" width="${w}" height="${W}" fill="#f2b12c"/>`:fill('J.png',w)}</g><path d="${l.d}" transform="${t}" fill="none" stroke="${ink}" stroke-width="${(plain?70:34)/scale}" stroke-linejoin="round"/>`}}
+module.exports={logo,letterJ};
 if(require.main===module)(async()=>{const out=path.join(__dirname,'logo');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'jago-logo.svg'),logo()+'\n');
  const now=fs.readFileSync(path.join(__dirname,'../Branding/Jago-Suite-logo-2026.png')).toString('base64'),b=await chromium.launch({channel:'msedge'}),p=await b.newPage({viewport:{width:1500,height:980}});
  const one=(name,art)=>`<section><h2>${name}</h2><div class="row">${['#f7ecd2','#fff','#14252b'].map(c=>`<div style="background:${c}">${art}</div>`).join('')}</div></section>`;

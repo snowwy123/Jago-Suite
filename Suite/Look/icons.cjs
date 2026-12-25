@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Draws every app icon from the studio's bar colour and motif (the drawing on its Workscape card), then
-// writes the SVG, PNG and ICO files each repository uses. The Jago logo itself is not made here.
-// Run "node icons.cjs" with Playwright and Edge available, then rebuild the studios. "node icons.cjs sheet out.png" only makes a contact sheet.
+// writes the SVG, PNG and ICO files each repository uses. The Jago logo itself is made in logo.cjs; the installer's icon borrows its J.
+// Run "node icons.cjs" with Playwright and Edge available, then rebuild the studios. "node icons.cjs only wobble" does one. "node icons.cjs sheet out.png" only makes a contact sheet.
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const github=path.resolve(__dirname,'../../..'),ink='#14252b';
 const line=(d,w)=>`<path d="${d}" fill="none" stroke="#000" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -29,6 +29,8 @@ function svg(key,size=512){
  const small=size<=32,plate=small?0:2,edge=100-plate*2,head=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">`,card=c=>`<rect x="${plate}" y="${plate}" width="${edge}" height="${edge}" rx="${small?18:22}" fill="${c}"/>`;
  // Workscape holds the others: a stack of studio windows.
  if(key==='workscape'){const s=small?48:42,g=small?12:18,step=small?14:11.500;return head+card(ink)+['#007f7a','#f2b12c','#f7ecd2'].map((c,i)=>`<rect x="${g+i*step}" y="${g+i*step}" width="${s}" height="${s}" rx="9" fill="${c}" stroke="${ink}" stroke-width="${small?5:4}"/>`).join('')+'</svg>'}
+ // The whole suite and its installer: the J of the logo on the paper colour.
+ if(key==='suite'){const j=require('./logo.cjs').letterJ(size<=48),tall=small?80:72,k=tall/j.h;return head+card('#f7ecd2')+(small?'':`<rect x="${plate+1.5}" y="${plate+1.5}" width="${edge-3}" height="${edge-3}" rx="20.5" fill="none" stroke="${ink}" stroke-width="3"/>`)+`<g transform="rotate(-7 50 50) translate(${50-j.w*k/2} ${50-tall/2}) scale(${k})">${j.art}</g></svg>`}
  const [bar,top,craft]=plates[key],box=small?68:58,at=(100-box)/2,art=motifs[key][small?'small':'big'].replaceAll('#000','currentColor');
  // The motif is in two colours like the studio's lettering: light above, its craft colour below.
  const half=(id,y,h,c)=>`<clipPath id="${id}"><rect x="-20" y="${y}" width="140" height="${h}"/></clipPath><g clip-path="url(#${id})" color="${c}" fill="${c}">${art}</g>`;
@@ -49,9 +51,11 @@ const jobs=[studio('Jago-Wobble-Studio','wobble'),studio('Jago-Dither-Studio','d
  {key:'board',svg:['Jago-Library-Studio/Source/Brand/board-icon.svg'],png:[['Jago-Library-Studio/Source/Brand/board-icon-1024.png',1024]],ico:['Jago-Library-Studio/Source/Windows/board.ico']},
  {key:'pulse',svg:[],png:[['Jago-Pulse-Studio/Brand/Pulse.png',1024]],ico:['Jago-Pulse-Studio/Brand/Pulse.ico']},{key:'workshop',svg:[],png:[],ico:['Jago-3D-Workshop/Workshop.ico']},
  ...['Companion','Capture'].map(n=>({key:n.toLowerCase(),svg:[`Jago-Companion/Brand/${n}.svg`],png:[[`Jago-Companion/Brand/${n}-512.png`,512]],ico:[`Jago-Companion/Brand/${n}.ico`]})),
+ {key:'suite',svg:[],png:[['Jago-Suite/Suite/Branding/Jago-Suite-icon.png',1024]],ico:['Jago-Suite/Installer/Brand/setup.ico']},
  {key:'workscape',svg:[],png:[['Jago-Workscape/Source/workspace-icon.png',1024]],ico:['Jago-Workscape/Source/workspace.ico']}];
 for(const key of ['wobble','dither','repeat','worldbuilding','material','music','library','pulse','workshop','companion'])jobs.find(j=>j.key===key).png.push([`Jago-Workscape/Source/Brand/${key}.png`,128]);
 jobs.find(j=>j.key==='repeat').svg.push('Jago-Repeat-Studio/Source/Web/favicon.svg');
+const only=process.argv[2]==='only'?process.argv[3]:'';
 (async()=>{
  const browser=await chromium.launch({channel:'msedge'}),page=await browser.newPage({viewport:{width:1400,height:900}});
  try{
@@ -60,7 +64,7 @@ jobs.find(j=>j.key==='repeat').svg.push('Jago-Repeat-Studio/Source/Web/favicon.s
    await page.screenshot({path:process.argv[3]});return;
   }
   const draw=(key,size)=>page.evaluate(async([src,size])=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(src);await i.decode();const c=new OffscreenCanvas(size,size),g=c.getContext('2d');g.drawImage(i,0,0,size,size);const bytes=new Uint8Array(await(await c.convertToBlob({type:'image/png'})).arrayBuffer());let s='';for(let k=0;k<bytes.length;k+=30000)s+=String.fromCharCode(...bytes.subarray(k,k+30000));return{png:btoa(s),rgba:size<=64?[...g.getImageData(0,0,size,size).data]:null}},[svg(key,size),size]).then(r=>({size,png:Buffer.from(r.png,'base64'),rgba:r.rgba}));
-  for(const job of jobs){
+  for(const job of jobs.filter(j=>!only||j.key===only)){
    for(const f of job.svg)fs.writeFileSync(path.join(github,f),svg(job.key)+'\n');
    for(const [f,size]of job.png)fs.writeFileSync(path.join(github,f),(await draw(job.key,size)).png);
    const frames=[];for(const size of [16,20,24,32,40,48,64,128,256])frames.push(await draw(job.key,size));
