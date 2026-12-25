@@ -49,7 +49,7 @@ Name: "library\documents"; Description: "Office previews - render Word, Excel an
 Name: "desktop"; Description: "Desktop shortcuts - open your tools straight from the desktop"; Flags: unchecked
 Name: "libraryfiles"; Description: "Library project files - open saved collections from Explorer"; Components: library; Flags: unchecked
 Name: "workspacefiles"; Description: "Workscape project files - reopen your saved set of studio tabs"; Components: workscape; Flags: unchecked
-Name: "pdf"; Description: "PDF Open with - read PDFs in Library; keeps your current default"; Components: library; Flags: unchecked
+Name: "pdf"; Description: "Offer Library when I choose ""Open with"" on a PDF"; Components: library; Flags: unchecked
 [Files]
 Source: "{#Payload}\Jago-Workscape.exe"; DestDir: "{app}"; Components: workscape; Flags: ignoreversion
 Source: "{#Payload}\Workscape-LICENSE.txt"; DestDir: "{app}"; Components: workscape
