@@ -111,8 +111,8 @@ for key,name,folder,benefit in specs:iss.append(f"if WizardIsComponentSelected('
 iss.append("end;")
 iss.append('procedure CurStepChanged(CurStep: TSetupStep);\nvar Existing: String;\nbegin\n if CurStep<>ssPostInstall then exit;')
 if not args.test:
- for comp,task,ext,progid in [('library','pdf','.pdf','JagoPreview.PDF')]:
-  iss.append(f"if not WizardIsComponentSelected('{comp}') or not WizardIsTaskSelected('{task}') then begin RegDeleteValue(HKCU,'Software\\Classes\\{ext}\\OpenWithProgids','{progid}'); RegDeleteKeyIncludingSubkeys(HKCU,'Software\\Classes\\{progid}'); end;")
+ for comp,task,ext,kind in [('library','pdf','.pdf','JagoPreview.PDF')]:
+  iss.append(f"if not WizardIsComponentSelected('{comp}') or not WizardIsTaskSelected('{task}') then begin RegDeleteValue(HKCU,'Software\\Classes\\{ext}\\OpenWithProgids','{kind}'); RegDeleteKeyIncludingSubkeys(HKCU,'Software\\Classes\\{kind}'); end;")
 if not args.test:
  # Earlier versions had a separate choice for these two.
  for ext,old in [('.jagolibrary','JagoPreview.Library'),('.jagoworkspace','JagoPreview.Workscape')]:iss.append(f"RegDeleteValue(HKCU,'Software\\Classes\\{ext}\\OpenWithProgids','{old}'); RegDeleteKeyIncludingSubkeys(HKCU,'Software\\Classes\\{old}');")
